@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Vocabulary — Söz Öyrənmə</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --card: #1f2435;
+    --border: #2a3050;
+    --border2: #3a4468;
+    --accent: #5b7fff;
+    --accent-soft: rgba(91,127,255,0.12);
+    --accent-mid: rgba(91,127,255,0.25);
+    --text: #e8eaf6;
+    --text2: #8b92b8;
+    --text3: #55607a;
+    --success: #3ecf8e;
+    --success-bg: rgba(62,207,142,0.1);
+    --danger: #f87171;
+    --danger-bg: rgba(248,113,113,0.1);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 4px; position: fixed; top: 0; left: 0; height: 100vh; }
+  .main { margin-left: 220px; flex: 1; padding: 2rem; max-width: 900px; }
+
+  /* LOGO */
+  .logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: .5rem; }
+  .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+  .logo-sub { font-size: 11px; color: var(--text2); }
+
+  /* NAV */
+  .nav-btn { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius); border: none; background: none; color: var(--text2); font-family: inherit; font-size: 14px; cursor: pointer; width: 100%; text-align: left; transition: all 0.15s; }
+  .nav-btn:hover { background: var(--card); color: var(--text); }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-bottom { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .word-count { font-size: 12px; color: var(--text3); padding: 8px 12px; }
+  .count-num { font-size: 20px; font-weight: 600; color: var(--accent); display: block; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Lora', serif; font-size: 26px; font-weight: 500; margin-bottom: 4px; }
+  .page-sub { font-size: 14px; color: var(--text2); }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+
+  /* INPUTS */
+  input[type=text], select {
+    width: 100%; padding: 11px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: inherit; font-size: 15px; outline: none;
+    transition: border 0.15s;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--accent); }
+  input[type=text]::placeholder { color: var(--text3); }
+
+  .input-row { display: flex; gap: 10px; }
+  .input-row input { flex: 1; }
+
+  /* BUTTONS */
+  .btn { padding: 10px 20px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--card); color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.15s; font-weight: 500; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #4a6ef5; border-color: #4a6ef5; color: #fff; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* LOADING */
+  .loading-row { display: none; align-items: center; gap: 10px; color: var(--text2); font-size: 13px; margin-top: 14px; }
+  .loading-row.show { display: flex; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+  .errmsg { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+  .errmsg.show { display: block; }
+
+  /* WORD PREVIEW */
+  .preview-box { margin-top: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .pw-word { font-family: 'Lora', serif; font-size: 24px; font-weight: 500; margin-bottom: 6px; }
+  .pw-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; letter-spacing: .03em; }
+  .tag-A1 { background: rgba(20,184,166,.15); color: #2dd4bf; }
+  .tag-A2 { background: rgba(62,207,142,.15); color: #3ecf8e; }
+  .tag-B1 { background: rgba(56,189,248,.15); color: #38bdf8; }
+  .tag-B2 { background: rgba(91,127,255,.15); color: #7fa0ff; }
+  .tag-C1 { background: rgba(162,102,246,.15); color: #c084fc; }
+  .tag-C2 { background: rgba(251,191,36,.15); color: #fbbf24; }
+  .tag-cat { background: var(--card); color: var(--text2); border: 1px solid var(--border); }
+  .pw-trans { font-size: 18px; color: var(--text2); margin-bottom: 10px; }
+  .pw-example { font-family: 'Lora', serif; font-style: italic; font-size: 15px; color: var(--text3); line-height: 1.7; border-left: 2px solid var(--accent); padding-left: 12px; }
+  .pw-success { font-size: 13px; color: var(--success); margin-top: 12px; }
+
+  textarea {
+    width: 100%; padding: 11px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: inherit; font-size: 15px; outline: none;
+    transition: border 0.15s; resize: vertical; min-height: 100px; line-height: 1.6;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text3); }
+
+  /* BULK RESULT LIST */
+  .bulk-result { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+  .bulk-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem 1rem; display: flex; align-items: center; gap: 10px; }
+  .bulk-item.ok { border-color: rgba(62,207,142,.35); }
+  .bulk-item.err { border-color: rgba(248,113,113,.35); }
+  .bulk-item.loading { opacity: .6; }
+  .bulk-status { font-size: 16px; flex-shrink: 0; width: 22px; text-align: center; }
+  .bulk-info { flex: 1; min-width: 0; }
+  .bulk-word { font-size: 14px; font-weight: 500; }
+  .bulk-detail { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bulk-tag { flex-shrink: 0; }
+  .quick-label { font-size: 12px; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .quick-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick-chip { padding: 5px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .quick-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* FILTERS */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .filter-pill { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .filter-pill:hover { border-color: var(--border2); color: var(--text); }
+  .filter-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+  /* WORD LIST */
+  .word-list { display: flex; flex-direction: column; gap: 8px; }
+  .wcard { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: border 0.15s; }
+  .wcard:hover { border-color: var(--border2); }
+  .wcard.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .wchk { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border2); background: transparent; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .wcard.sel .wchk { background: var(--accent); border-color: var(--accent); }
+  .wchk-tick { color: white; font-size: 11px; font-weight: 700; display: none; }
+  .wcard.sel .wchk-tick { display: block; }
+  .winfo { flex: 1; min-width: 0; }
+  .winfo-en { font-size: 16px; font-weight: 500; }
+  .winfo-az { font-size: 14px; color: var(--text2); }
+  .winfo-ex { font-size: 12px; color: var(--text3); font-style: italic; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wcard-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .del-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; padding: 4px 6px; line-height: 1; border-radius: 6px; transition: all 0.15s; }
+  .del-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+  /* SELECTION BAR */
+  .sel-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+  .sel-bar-label { font-size: 14px; color: var(--text2); }
+
+  /* QUIZ START BANNER */
+  .quiz-banner { background: var(--accent-soft); border: 1px solid rgba(91,127,255,.3); border-radius: var(--radius); padding: 12px 16px; display: none; align-items: center; justify-content: space-between; margin-top: 1rem; }
+  .quiz-banner.show { display: flex; }
+  .quiz-banner-txt { font-size: 14px; color: var(--accent); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty-icon { font-size: 40px; display: block; margin-bottom: 12px; }
+  .empty-txt { font-size: 14px; line-height: 1.6; }
+
+  /* QUIZ SETUP */
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .mode-card { padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; text-align: center; transition: all 0.15s; }
+  .mode-card:hover { border-color: var(--border2); }
+  .mode-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-emoji { font-size: 26px; display: block; margin-bottom: 8px; }
+  .mode-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .mode-desc { font-size: 12px; color: var(--text2); }
+
+  /* QUIZ PLAY */
+  .quiz-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .quiz-prog { font-size: 14px; color: var(--text2); }
+  .pbar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .pfill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s; }
+  .qcard { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; margin-bottom: 1.5rem; }
+  .qdir { font-size: 11px; color: var(--text3); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .qquestion { font-family: 'Lora', serif; font-size: 30px; font-weight: 500; margin-bottom: 10px; }
+  .qhint { font-size: 13px; color: var(--text3); font-style: italic; line-height: 1.6; }
+  .qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qopt { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); cursor: pointer; font-size: 15px; font-family: inherit; color: var(--text); text-align: center; transition: all 0.15s; }
+  .qopt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .qopt:disabled { cursor: default; }
+  .qopt.ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .qopt.bad { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .qopt.reveal { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+  /* QUIZ RESULT */
+  .result-box { text-align: center; padding: 2rem; }
+  .result-score { font-family: 'Lora', serif; font-size: 56px; font-weight: 500; color: var(--accent); }
+  .result-label { font-size: 18px; color: var(--text2); margin-bottom: 2rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 2rem; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 600; }
+  .stat-lbl { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; padding: 1rem; border-right: none; border-bottom: 1px solid var(--border); }
+    .logo { display: none; }
+    .main { margin-left: 0; padding: 1rem; }
+    .mode-grid, .qopts { grid-template-columns: 1fr; }
+    .sidebar-bottom { display: none; }
+    .app { flex-direction: column; }
+    .nav-btn { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      <div>
+        <div class="logo-text">IELTS Vocab</div>
+        <div class="logo-sub">Söz öyrənmə</div>
+      </div>
+    </div>
+    <button class="nav-btn active" onclick="goTab('add')">
+      <span class="nav-icon">➕</span> Söz Əlavə Et
+    </button>
+    <button class="nav-btn" onclick="goTab('list')">
+      <span class="nav-icon">📋</span> Sözlər
+    </button>
+    <button class="nav-btn" onclick="goTab('quiz')">
+      <span class="nav-icon">🧠</span> Quiz
+    </button>
+    <div class="sidebar-bottom">
+      <div class="word-count">
+        <span class="count-num" id="sidebar-count">0</span>
+        söz lüğətdə
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ADD SCREEN -->
+    <div class="screen active" id="sc-add">
+      <div class="page-header">
+        <h1 class="page-title">Söz əlavə et</h1>
+        <p class="page-sub">İngilis sözü daxil et — AI avtomatik tərcümə, səviyyə və nümunə cümlə hazırlayacaq</p>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div style="margin-bottom: 1rem; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: none;" id="api-key-setup">
+          <label style="display: block; margin-bottom: 8px; font-size: 13px; color: var(--text2);">Anthropic API Key</label>
+          <input type="text" id="api-key-input" placeholder="sk-ant-..." style="margin-bottom: 8px;">
+          <button class="btn btn-primary btn-sm" onclick="saveApiKey()" style="width: 100%;">Saxla</button>
+          <p style="font-size: 12px; color: var(--text3); margin-top: 8px;">Key <a href="https://console.anthropic.com" target="_blank" style="color: var(--accent);">console.anthropic.com</a> adresindən alın</p>
+        </div>
+        <div class="input-row">
+          <input type="text" id="wi" placeholder="İngilis sözü yazın (məs: resilient, ambiguous...)" onkeydown="if(event.key==='Enter')addWord()">
+          <button class="btn btn-primary" id="abtn" onclick="addWord()" style="white-space:nowrap">✨ AI Əlavə Et</button>
+        </div>
+        <div class="loading-row" id="spin">
+          <div class="spinner"></div>
+          <span>AI analiz edir — tərcümə, səviyyə, nümunə cümlə...</span>
+        </div>
+        <div class="errmsg" id="errmsg"></div>
+        <div id="preview"></div>
+      </div>
+      <div class="card">
+        <div class="quick-label">Tez başlamaq üçün nümunə sözlər</div>
+        <div class="quick-wrap" id="quick-chips"></div>
+      </div>
+    </div>
+
+    <!-- LIST SCREEN -->
+    <div class="screen" id="sc-list">
+      <div class="page-header">
+        <h1 class="page-title">Sözlər lüğəti</h1>
+        <p class="page-sub">Quiz üçün sözlər seçin və ya hamısı ilə başlayın</p>
+      </div>
+      <div class="sel-bar">
+        <span class="sel-bar-label" id="selcount">Sözlər seçin</span>
+        <button class="btn btn-sm" id="selall-btn" onclick="selAll()">Hamısını seç</button>
+      </div>
+      <div class="filters" id="lvl-filters">
+        <button class="filter-pill active" onclick="setFilter('all')">Hamısı</button>
+        <button class="filter-pill" onclick="setFilter('A2')">A2</button>
+        <button class="filter-pill" onclick="setFilter('B2')">B2</button>
+        <button class="filter-pill" onclick="setFilter('C1')">C1</button>
+        <button class="filter-pill" onclick="setFilter('C2')">C2</button>
+      </div>
+      <div class="word-list" id="wlist"></div>
+      <div class="quiz-banner" id="qbanner">
+        <span class="quiz-banner-txt" id="qbanner-txt"></span>
+        <button class="btn btn-primary btn-sm" onclick="goTab('quiz')">Quiz başlat →</button>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="sc-quiz">
+      <div id="qsetup">
+        <div class="page-header">
+          <h1 class="page-title">Quiz</h1>
+          <p class="page-sub" id="qinfo-sub"></p>
+        </div>
+        <div class="card">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:1rem;font-weight:500">Rejim seç</p>
+          <div class="mode-grid">
+            <div class="mode-card active" id="m-en" onclick="setQMode('en-az')">
+              <span class="mode-emoji">🇬🇧 → 🇦🇿</span>
+              <div class="mode-title">İngilis → Azərbaycan</div>
+              <div class="mode-desc">Sözü görürsən, mənasını tapırsın</div>
+            </div>
+            <div class="mode-card" id="m-az" onclick="setQMode('az-en')">
+              <span class="mode-emoji">🇦🇿 → 🇬🇧</span>
+              <div class="mode-title">Azərbaycan → İngilis</div>
+              <div class="mode-desc">Mənasını görürsən, sözü tapırsın</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="qstart-btn" onclick="startQuiz()" style="width:100%;padding:13px;font-size:15px">Quiz başlat</button>
+        </div>
+      </div>
+
+      <div id="qplay" style="display:none">
+        <div class="quiz-hdr">
+          <span class="quiz-prog" id="qp"></span>
+          <button class="btn btn-sm" onclick="endQ()">✕ Bitir</button>
+        </div>
+        <div class="pbar"><div class="pfill" id="pf" style="width:0%"></div></div>
+        <div class="qcard">
+          <div class="qdir" id="qd"></div>
+          <div class="qquestion" id="qq"></div>
+          <div class="qhint" id="qh"></div>
+        </div>
+        <div class="qopts" id="qo"></div>
+      </div>
+
+      <div id="qdone" style="display:none">
+        <div class="result-box">
+          <div class="result-score" id="rscore"></div>
+          <div class="result-label" id="rlabel"></div>
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="stat-num" id="sc-ok" style="color:var(--success)">0</div>
+              <div class="stat-lbl">✓ Düzgün</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num" id="sc-bad" style="color:var(--danger)">0</div>
+              <div class="stat-lbl">✗ Yanlış</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num" id="sc-pct" style="color:var(--accent)">0%</div>
+              <div class="stat-lbl">Nəticə</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="restartQ()" style="margin-right:8px">🔄 Yenidən</button>
+          <button class="btn" onclick="goTab('list')">📋 Sözlər</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const QUICK_WORDS = ['resilient','mitigate','ambiguous','sustainable','inevitable','versatile','coherent','substantial','prevalent','notorious','rigorous','eloquent','pragmatic','scrutinize','advocate'];
+let words = [], selected = [], filter = 'all', qmode = 'en-az';
+let qwords = [], qi = 0, corr = 0, answered = false;
+
+// API Key Management
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { alert('API Key daxil edin'); return; }
+  localStorage.setItem('anthropic-api-key', key);
+  document.getElementById('api-key-setup').style.display = 'none';
+  document.getElementById('api-key-input').value = '';
+  setErr('✓ API Key saxlanıldı');
+  setTimeout(() => setErr(''), 2000);
+}
+
+function getApiKey() {
+  return localStorage.getItem('anthropic-api-key');
+}
+
+function showApiKeySetup() {
+  if (!getApiKey()) {
+    document.getElementById('api-key-setup').style.display = 'block';
+  }
+}
+
+// Storage
+async function load() {
+  try {
+    const raw = localStorage.getItem('ielts-vocab-v3');
+    if (raw) words = JSON.parse(raw);
+  } catch(e) { words = []; }
+  buildQuickChips();
+  render();
+  updCount();
+  showApiKeySetup();
+}
+function save() {
+  try { localStorage.setItem('ielts-vocab-v3', JSON.stringify(words)); } catch(e) {}
+}
+
+function updCount() {
+  document.getElementById('sidebar-count').textContent = words.length;
+}
+
+function buildQuickChips() {
+  document.getElementById('quick-chips').innerHTML = QUICK_WORDS.map(w =>
+    `<button class="quick-chip" onclick="quickAdd('${w}')">${w}</button>`
+  ).join('');
+}
+
+function goTab(t) {
+  ['add','list','quiz'].forEach((n,i) => {
+    document.querySelectorAll('.nav-btn')[i].classList.toggle('active', n===t);
+    document.getElementById('sc-'+n).classList.toggle('active', n===t);
+  });
+  if (t==='list') render();
+  if (t==='quiz') upQSetup();
+}
+
+function quickAdd(w) {
+  document.getElementById('wi').value = w;
+  addWord();
+}
+
+async function addWord() {
+  const wi = document.getElementById('wi');
+  const word = wi.value.trim();
+  if (!word) return;
+  if (words.find(x => x.en.toLowerCase() === word.toLowerCase())) {
+    setErr('Bu söz artıq lüğətdədir!'); return;
+  }
+  
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    showApiKeySetup();
+    setErr('Əvvəlcə API Key daxil edin');
+    return;
+  }
+  
+  setLoad(true); setErr('');
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 1000,
+        system: `Sən IELTS söz köməkçisisən. Yalnız JSON cavab ver, heç bir əlavə mətn yazma, markdown istifadə etmə:
+{"az":"Azərbaycan dilindəki ən dəqiq tərcümə","example":"Bu sözü işlədən IELTS səviyyəli qısa ingilis cümləsi (max 20 söz)","level":"A2 və ya B2 və ya C1 və ya C2","category":"Academic / Travel / Health / Environment / Technology / Society / Culture / Business"}`,
+        messages: [{ role: 'user', content: 'Söz: ' + word }]
+      })
+    });
+    
+    if (!resp.ok) {
+      const errData = await resp.json();
+      throw new Error(errData.error?.message || 'API xətası');
+    }
+    
+    const data = await resp.json();
+    const txt = data.content.map(i => i.text||'').join('').replace(/```json|```/g,'').trim();
+    const info = JSON.parse(txt);
+    const nw = { id: Date.now(), en: word, az: info.az, example: info.example, level: info.level||'B2', category: info.category||'Academic' };
+    words.push(nw);
+    save(); updCount();
+    showPreview(nw);
+    wi.value = '';
+  } catch(e) {
+    console.error(e);
+    setErr('Xəta: ' + (e.message || 'Yenidən cəhd edin'));
+  }
+  setLoad(false);
+}
+
+function showPreview(w) {
+  document.getElementById('preview').innerHTML = `
+    <div class="preview-box">
+      <div class="pw-word">${w.en}</div>
+      <div class="pw-tags">
+        <span class="tag tag-${w.level}">${w.level}</span>
+        <span class="tag tag-cat">${w.category}</span>
+      </div>
+      <div class="pw-trans">${w.az}</div>
+      <div class="pw-example">"${w.example}"</div>
+      <div class="pw-success">✓ Söz uğurla əlavə edildi</div>
+    </div>`;
+}
+
+function setLoad(on) {
+  document.getElementById('spin').classList.toggle('show', on);
+  document.getElementById('abtn').disabled = on;
+}
+function setErr(m) {
+  const e = document.getElementById('errmsg');
+  e.textContent = m; e.classList.toggle('show', !!m);
+}
+
+function setFilter(l) {
+  filter = l;
+  document.querySelectorAll('.filter-pill').forEach(b =>
+    b.classList.toggle('active', (l==='all' && b.textContent==='Hamısı') || b.textContent===l)
+  );
+  render();
+}
+
+function render() {
+  const filtered = filter==='all' ? words : words.filter(w => w.level===filter);
+  const el = document.getElementById('wlist');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty"><span class="empty-icon">📖</span><span class="empty-txt">${words.length ? 'Bu səviyyədə söz yoxdur' : 'Lüğətin boşdur.<br>Sol menyudan söz əlavə etməyə başla!'}</span></div>`;
+    updateSelBar(); return;
+  }
+  el.innerHTML = filtered.map(w => {
+    const s = selected.includes(w.id);
+    return `<div class="wcard${s?' sel':''}" onclick="togSel(${w.id})">
+      <div class="wchk"><span class="wchk-tick">✓</span></div>
+      <div class="winfo">
+        <div class="winfo-en">${w.en}</div>
+        <div class="winfo-az">${w.az}</div>
+        <div class="winfo-ex">${w.example||''}</div>
+      </div>
+      <div class="wcard-right">
+        <span class="tag tag-${w.level}">${w.level}</span>
+        <button class="del-btn" onclick="event.stopPropagation();delW(${w.id})" title="Sil">×</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateSelBar();
+}
+
+function updateSelBar() {
+  const c = selected.length;
+  document.getElementById('selcount').textContent = c ? c+' söz seçildi' : 'Quiz üçün sözlər seçin';
+  const banner = document.getElementById('qbanner');
+  banner.classList.toggle('show', c >= 2);
+  if (c >= 2) document.getElementById('qbanner-txt').textContent = c + ' söz seçildi — quizə hazırsın';
+  document.getElementById('selall-btn').textContent = selected.length === words.length ? 'Seçimi ləğv et' : 'Hamısını seç';
+}
+
+function togSel(id) {
+  const i = selected.indexOf(id);
+  if (i===-1) selected.push(id); else selected.splice(i,1);
+  render();
+}
+function selAll() {
+  selected = selected.length === words.length ? [] : words.map(w => w.id);
+  render();
+}
+function delW(id) {
+  words = words.filter(w => w.id!==id);
+  selected = selected.filter(i => i!==id);
+  save(); updCount(); render();
+}
+
+function upQSetup() {
+  const pool = selected.length || words.length;
+  document.getElementById('qinfo-sub').textContent = selected.length
+    ? selected.length + ' seçilmiş söz ilə quiz'
+    : 'Bütün ' + words.length + ' söz ilə quiz (sözlər tabında seçim edə bilərsiniz)';
+  document.getElementById('qstart-btn').disabled = pool < 2;
+  document.getElementById('qsetup').style.display = '';
+  document.getElementById('qplay').style.display = 'none';
+  document.getElementById('qdone').style.display = 'none';
+}
+function setQMode(m) {
+  qmode = m;
+  document.getElementById('m-en').classList.toggle('active', m==='en-az');
+  document.getElementById('m-az').classList.toggle('active', m==='az-en');
+}
+function startQuiz() {
+  const pool = selected.length ? words.filter(w => selected.includes(w.id)) : words;
+  if (pool.length < 2) { alert('Quiz üçün minimum 2 söz lazımdır'); return; }
+  qwords = [...pool].sort(() => Math.random()-.5);
+  qi = 0; corr = 0; answered = false;
+  document.getElementById('qsetup').style.display = 'none';
+  document.getElementById('qplay').style.display = '';
+  document.getElementById('qdone').style.display = 'none';
+  showQ();
+}
+function showQ() {
+  if (qi >= qwords.length) { showResult(); return; }
+  answered = false;
+  const w = qwords[qi], total = qwords.length;
+  document.getElementById('qp').textContent = (qi+1) + ' / ' + total;
+  document.getElementById('pf').style.width = ((qi/total)*100) + '%';
+  const isEnAz = qmode === 'en-az';
+  document.getElementById('qd').textContent = isEnAz ? 'İNGİLİSCƏ → AZƏRBAYCANCAya' : 'AZƏRBAYCANCAdan → İNGİLİSCƏyə';
+  document.getElementById('qq').textContent = isEnAz ? w.en : w.az;
+  document.getElementById('qh').textContent = (isEnAz && w.example) ? '"' + w.example + '"' : '';
+  const wrongs = words.filter(x => x.id !== w.id).sort(() => Math.random()-.5).slice(0,3);
+  const opts = [w, ...wrongs].sort(() => Math.random()-.5);
+  document.getElementById('qo').innerHTML = opts.map(o => {
+    const txt = isEnAz ? o.az : o.en;
+    return `<button class="qopt" onclick="answ(${o.id},${w.id},this)">${txt}</button>`;
+  }).join('');
+}
+function answ(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+  const btns = document.querySelectorAll('.qopt');
+  btns.forEach(b => b.disabled = true);
+  const isEnAz = qmode === 'en-az';
+  const cw = words.find(w => w.id === correct);
+  if (chosen === correct) { btn.classList.add('ok'); corr++; }
+  else {
+    btn.classList.add('bad');
+    const ans = isEnAz ? cw.az : cw.en;
+    btns.forEach(b => { if (b.textContent === ans) b.classList.add('reveal'); });
+  }
+  setTimeout(() => { qi++; showQ(); }, 1300);
+}
+function endQ() { upQSetup(); }
+function showResult() {
+  document.getElementById('qplay').style.display = 'none';
+  document.getElementById('qdone').style.display = '';
+  const total = qwords.length, pct = Math.round((corr/total)*100);
+  document.getElementById('rscore').textContent = corr + '/' + total;
+  document.getElementById('rlabel').textContent = pct>=90 ? 'Əla nəticə! Möhtəşəmsən 🎉' : pct>=70 ? 'Yaxşı nəticə! Davam et 👍' : pct>=50 ? 'Orta nəticə. Daha çox məşq lazımdır 💪' : 'Daha çox təkrar et 📚';
+  document.getElementById('sc-ok').textContent = corr;
+  document.getElementById('sc-bad').textContent = total - corr;
+  document.getElementById('sc-pct').textContent = pct + '%';
+}
+function restartQ() { upQSetup(); }
+
+load();
+</script>
+</body>
+</html>
